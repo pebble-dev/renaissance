@@ -43,6 +43,10 @@ def generate_pbff_file(data, out):
         (top, left, advance, width, height, codepoint) = \
             (glyph[x] for x in
              ('top', 'left', 'advance', 'width', 'height', 'codepoint'))
+        try:
+            glyph_bitmap_bits = glyph['bits']
+        except KeyError:
+            glyph_bitmap_bits = []
 
         print('glyph %d%s' % (
             codepoint,
@@ -56,10 +60,23 @@ def generate_pbff_file(data, out):
             print('.')
         print(' %d' % top, file=out)
 
-        for x in range(height):
+        glyph_bitmap_bits_offset = 0
+        for y in range(height):
             if left > 0:
                 print(' ' * left, end='', file=out)
-            print('#' * width, file=out)
+            if glyph_bitmap_bits:
+                for x in range(width):
+                    letter = ' '
+                    try:
+                        if glyph_bitmap_bits[glyph_bitmap_bits_offset] >= 1:
+                            letter = '#'
+                    except IndexError:
+                        pass
+                    glyph_bitmap_bits_offset += 1
+                    print(letter, end='', file=out)
+                print(end='\n', file=out)
+            else:
+                print('#' * width, file=out)
 
         print('-', file=out)
 
